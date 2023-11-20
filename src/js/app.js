@@ -357,7 +357,7 @@ function createAnimation(mixer, action, clip) {
       onComplete:()=>{
         animating = false;
         Observer.create({
-          type: "wheel,touch,pointer",
+          type: "wheel,touch",
           wheelSpeed: -1,
           onDown: () => !animating && changeCanPosition(currentIndex - 1, -1, proxy),
           onUp: () => !animating && changeCanPosition(currentIndex + 1, 1, proxy),
