@@ -4,8 +4,14 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader';
 import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader';
 import { Observer } from "gsap/Observer";
-import { EffectComposer, EffectPass, BrightnessContrastEffect, RenderPass,ChromaticAberrationEffect,FXAAEffect, BloomEffect, DepthOfFieldEffect, BlendFunction } from 'postprocessing';
-import {VelocityDepthNormalPass, HBAOEffect, SSGIEffect} from 'realism-effects'
+import {RGBShiftShader} from 'three/examples/jsm/shaders/RGBShiftShader'
+import {GammaCorrectionShader} from 'three/examples/jsm/shaders/GammaCorrectionShader'
+import {EffectComposer} from 'three/examples/jsm/postprocessing/EffectComposer'
+import {RenderPass} from 'three/examples/jsm/postprocessing/RenderPass'
+import {UnrealBloomPass} from 'three/examples/jsm/postprocessing/UnrealBloomPass'
+import {ShaderPass} from "three/examples/jsm/postprocessing/ShaderPass";
+import { BokehPass } from 'three/examples/jsm/postprocessing/BokehPass.js';
+
 
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -163,7 +169,7 @@ function godswork() {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
   
-  renderer = new THREE.WebGLRenderer({antialias: true, alpha: false, canvas });
+  renderer = new THREE.WebGLRenderer({antialias: true, alpha: true, canvas });
   renderer.setSize(window.innerWidth, window.innerHeight);
   document.body.appendChild(renderer.domElement);
   window.addEventListener('resize', onWindowResize);
@@ -175,44 +181,50 @@ function godswork() {
   // scene.fog = new THREE.Fog(0x3d0000, 2, 4.1);
 
   scene.environment = envMap;
-  scene.background = new THREE.Color(0xffd000)
+  scene.background = new THREE.Color(0xffd000);
   // scene.background = envMap;
 
-  // const velocityDepthNormalPass = new VelocityDepthNormalPass(scene, camera)
   
-   rotation = 0
+   rotation = 0;
    
 
    
-    
-  //PP
-  const renderpass = new RenderPass(scene, camera);
-  const parameters = {minFilter: THREE.LinearFilter,magFilter: THREE.LinearFilter,format: THREE.RGBAFormat,type: THREE.FloatType};
-  const renderTarget = new THREE.WebGLRenderTarget( window.innerWidth, window.innerHeight, parameters );
-  composer = new EffectComposer(renderer, renderTarget);
+  
+
+  // //PP
+  // const rendertarget = new THREE.WebGLRenderTarget(800,600,{samples: renderer.getPixelRatio() === 2 ? 4 : 0})
+  const rendertarget = new THREE.WebGLRenderTarget(800,600,{samples: 4});
+
+  composer = new EffectComposer(renderer, rendertarget);
+  composer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
   composer.setSize(window.innerWidth, window.innerHeight);
+
+  const renderpass = new RenderPass(scene, camera);
   composer.addPass(renderpass);
-  
-  // composer.addPass(new EffectPass(camera, new BrightnessContrastEffect({ brightness: -0.05, contrast: 0.01 })));
-  
-  
-  dof = new DepthOfFieldEffect(camera, { resolutionScale: 1, worldFocusDistance: 2.5, worldFocusRange: 0.7, bokehScale: 3});
-  // composer.addPass(new EffectPass(camera, dof))
-  
-  composer.addPass(new EffectPass(camera, new BloomEffect({intensity: 0.1,  radius: 0.6})));
-
-  // composer.addPass(new EffectPass(camera, new ChromaticAberrationEffect({offset: new THREE.Vector2(0.0001, 0.0001)})));
-  composer.addPass(new EffectPass(camera, new FXAAEffect()));
 
 
+
+  const bloom = new UnrealBloomPass( new THREE.Vector2(1,1), 0.2, 5, 0.8 );
+  bloom.enabled = false;
+  composer.addPass(bloom);
+
+  
+  
+  const aberration = new ShaderPass(RGBShiftShader);
+  aberration.uniforms['amount'].value = 0.001;
+  // composer.addPass(aberration);
+
+  //last PP
+  const gammaCorrectionpass = new ShaderPass(GammaCorrectionShader);
+  composer.addPass(gammaCorrectionpass);
  
 
 
-  const light = new THREE.PointLight(0xffffff, 0.5)
-  light.position.y = 4
-  light.position.z = -1
+  const light = new THREE.PointLight(0xffffff, 0.5);
+  light.position.y = 4;
+  light.position.z = -1;
   // light.castShadow = true
-  scene.add(light)
+  scene.add(light);
 
   scene.add(mesh);
 
