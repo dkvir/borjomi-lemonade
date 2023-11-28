@@ -297,11 +297,16 @@ const scrollOptions = [
   {
     prevous:2,
     current: 4,
-    next: 6,
+    next: 5,
     texture: textures.mandarinBase
   },
   {
-    prevous: 4,
+    prevous:4,
+    current: 5,
+    next: 6,
+  },
+  {
+    prevous: 5,
     current: 6,
     next: 8,
     texture: textures.pearbase,
