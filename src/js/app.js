@@ -29,10 +29,10 @@ let textureLoader = new THREE.TextureLoader()
 gsap.registerPlugin(ScrollTrigger);
 
 
-import vertexShader from "../shaders/vertexshader.glsl";
-import fragmentShader from "../shaders/fragmentShader.glsl";
-import { Vector3 } from 'three';
-let mandarinBase = textureLoader.load("/images/mandarin_basecolor.jpg");
+// import vertexShader from "../shaders/vertexshader.glsl";
+// import fragmentShader from "../shaders/fragmentShader.glsl";
+// import { Vector3 } from 'three';
+// let mandarinBase = textureLoader.load("/images/mandarin_basecolor.jpg");
 
 let textures = {};
 let fruits = [];
