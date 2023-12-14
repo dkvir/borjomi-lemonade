@@ -14,10 +14,9 @@ html {
   font-family: var(--font-family-Monarch);
 }
 
-#background-image{
-  position: absolute;
-  top: 140px;
-  left: 0;
-  z-index: -1;
-  width: 100%;
+.canvas{
+  width: 100% !important;
+  height: 100% !important;
+  -webkit-mask-image: -webkit-gradient(linear, left 90%, left bottom, from(rgba(0,0,0,1)), to(rgba(0,0,0,0)));
+  object-fit: contain;
 }
