@@ -13,3 +13,11 @@ html {
   font-size: 16px;
   font-family: var(--font-family-Monarch);
 }
+
+#background-image{
+  position: absolute;
+  top: 140px;
+  left: 0;
+  z-index: -1;
+  width: 100%;
+}

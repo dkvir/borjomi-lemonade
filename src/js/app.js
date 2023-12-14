@@ -169,7 +169,7 @@ function godswork() {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
   
-  renderer = new THREE.WebGLRenderer({antialias: true, alpha: true, canvas });
+  renderer = new THREE.WebGLRenderer({antialias: true, canvas, alpha: true });
   renderer.setSize(window.innerWidth, window.innerHeight);
   document.body.appendChild(renderer.domElement);
   window.addEventListener('resize', onWindowResize);
@@ -181,7 +181,7 @@ function godswork() {
   // scene.fog = new THREE.Fog(0x3d0000, 2, 4.1);
 
   scene.environment = envMap;
-  scene.background = new THREE.Color(0xffd000);
+  // scene.background = new THREE.Color(0xffd000);
   // scene.background = envMap;
 
   
@@ -196,7 +196,7 @@ function godswork() {
   const rendertarget = new THREE.WebGLRenderTarget(800,600,{samples: 4});
 
   composer = new EffectComposer(renderer, rendertarget);
-  composer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+  composer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   composer.setSize(window.innerWidth, window.innerHeight);
 
   const renderpass = new RenderPass(scene, camera);
@@ -206,7 +206,7 @@ function godswork() {
 
   const bloom = new UnrealBloomPass( new THREE.Vector2(1,1), 0.2, 5, 0.8 );
   bloom.enabled = false;
-  composer.addPass(bloom);
+  // composer.addPass(bloom);
 
   
   
@@ -224,7 +224,7 @@ function godswork() {
   light.position.y = 4;
   light.position.z = -1;
   // light.castShadow = true
-  scene.add(light);
+  // scene.add(light);
 
   scene.add(mesh);
 
@@ -245,8 +245,8 @@ function animate() {
     if(mixer!= null)mixer.update(deltaTime);
     
     requestAnimationFrame(animate);
-    // renderer.render(scene, camera);
-    composer.render(); 
+    renderer.render(scene, camera);
+    // composer.render(); 
     // const elapsedTime = clock.getElapsedTime();
     
     fruits.forEach((fruit, index)=>{
@@ -408,7 +408,7 @@ function changeCanPosition(index, direction, proxy){
       onStart: ()=>{
         setTimeout(() => {
           if(scrollOptions[currentIndex + direction].texture) canmat.map = scrollOptions[currentIndex + direction].texture
-        }, 1050);
+        }, 100);
       },
       onComplete:()=>{
         currentIndex = index;
