@@ -167,10 +167,11 @@ hdriloader.load('images/hdri_05.hdr', function(hdri) {
 function godswork() {
   scene = new THREE.Scene();
   camera.aspect = window.innerWidth / window.innerHeight;
-  // camera.updateProjectionMatrix();
+  camera.updateProjectionMatrix();
   
-  renderer = new THREE.WebGLRenderer({antialias: true, alpha: true, canvas });
-  renderer.setSize(1920, 1011 );
+  renderer = new THREE.WebGLRenderer({antialias: true, alpha: false, canvas });
+  // renderer.setSize(1920, 1080 );
+  renderer.setSize(window.innerWidth, window.innerHeight)
 
   // window.addEventListener('resize', onWindowResize);
   window.addEventListener('mousemove', onMouseMove);
@@ -338,6 +339,12 @@ const scrollOptions = [
   {
     prevous: 10,
     current: 12,
+    next: 14,
+    texture: textures.mandarinBase
+  },
+  {
+    prevous: 12,
+    current: 14,
     // texture: 
   },
 ]
@@ -421,7 +428,7 @@ function changeCanPosition(index, direction, proxy){
 function onWindowResize() {
   console.log(camera.position.z += 0.1)
     camera.aspect = window.innerWidth / window.innerHeight;
-    camera.updateProjectionMatrix();
     // renderer.setSize(window.innerWidth, window.innerHeight);
+    camera.updateProjectionMatrix();
 }
 
