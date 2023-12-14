@@ -167,12 +167,12 @@ hdriloader.load('images/hdri_05.hdr', function(hdri) {
 function godswork() {
   scene = new THREE.Scene();
   camera.aspect = window.innerWidth / window.innerHeight;
-  camera.updateProjectionMatrix();
+  // camera.updateProjectionMatrix();
   
   renderer = new THREE.WebGLRenderer({antialias: true, alpha: true, canvas });
-  renderer.setSize(window.innerWidth, window.innerHeight);
-  document.body.appendChild(renderer.domElement);
-  window.addEventListener('resize', onWindowResize);
+  renderer.setSize(1920, 1011 );
+
+  // window.addEventListener('resize', onWindowResize);
   window.addEventListener('mousemove', onMouseMove);
       
   renderer.shadowMap.enabled = true;
@@ -245,8 +245,8 @@ function animate() {
     if(mixer!= null)mixer.update(deltaTime);
     
     requestAnimationFrame(animate);
-    // renderer.render(scene, camera);
-    composer.render(); 
+    renderer.render(scene, camera);
+    // composer.render(); 
     // const elapsedTime = clock.getElapsedTime();
     
     fruits.forEach((fruit, index)=>{
@@ -367,8 +367,8 @@ function createAnimation(mixer, action, clip) {
       ease: "sine.out",
       onUpdate: ()=>{
         camera.aspect = window.innerWidth / window.innerHeight;
-        camera.updateProjectionMatrix();
-        renderer.setSize(window.innerWidth, window.innerHeight);
+        // camera.updateProjectionMatrix();
+        // renderer.setSize(window.innerWidth, window.innerHeight);
         
       },
       onComplete:()=>{
@@ -401,9 +401,9 @@ function changeCanPosition(index, direction, proxy){
       duration: 1.6,
       ease: "power2.out",
       onUpdate: ()=>{
-        camera.aspect = window.innerWidth / window.innerHeight;
-        camera.updateProjectionMatrix();
-        renderer.setSize(window.innerWidth, window.innerHeight);
+        // camera.aspect = window.innerWidth / window.innerHeight;
+        // camera.updateProjectionMatrix();
+        // renderer.setSize(window.innerWidth, window.innerHeight);
       },
       onStart: ()=>{
         setTimeout(() => {
@@ -419,8 +419,9 @@ function changeCanPosition(index, direction, proxy){
 }
 
 function onWindowResize() {
+  console.log(camera.position.z += 0.1)
     camera.aspect = window.innerWidth / window.innerHeight;
     camera.updateProjectionMatrix();
-    renderer.setSize(window.innerWidth, window.innerHeight);
+    // renderer.setSize(window.innerWidth, window.innerHeight);
 }
 
