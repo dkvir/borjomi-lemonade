@@ -12,10 +12,10 @@ body {
 html {
   font-size: 16px;
   font-family: var(--font-family-Monarch);
+  background-color: aqua;
 }
 
 
 .canvas{
-  @include size(100% !important);
   -webkit-mask-image: -webkit-gradient(linear, left 90%, left bottom, from(rgba(0,0,0,1)), to(rgba(0,0,0,0)));
 }

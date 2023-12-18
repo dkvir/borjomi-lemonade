@@ -185,8 +185,9 @@ function godswork() {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
   
-  renderer = new THREE.WebGLRenderer({antialias: true, alpha: true, canvas });
-  renderer.setSize(1920, 1011 );
+  renderer = new THREE.WebGLRenderer({antialias: true, alpha: false, canvas });
+  // renderer.setSize(1920, 1080 );
+  renderer.setSize(window.innerWidth, window.innerHeight)
 
   window.addEventListener('resize', onWindowResize);
   window.addEventListener('mousemove', onMouseMove);
@@ -197,7 +198,7 @@ function godswork() {
   // scene.fog = new THREE.Fog(0x3d0000, 2, 4.1);
 
   scene.environment = envMap;
-  scene.background = new THREE.Color(0xffd000);
+  // scene.background = new THREE.Color(0xffd000);
   // scene.background = envMap;
 
   
@@ -212,7 +213,7 @@ function godswork() {
   const rendertarget = new THREE.WebGLRenderTarget(800,600,{samples: 4});
 
   composer = new EffectComposer(renderer, rendertarget);
-  composer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+  composer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   composer.setSize(window.innerWidth, window.innerHeight);
 
   const renderpass = new RenderPass(scene, camera);
@@ -222,7 +223,7 @@ function godswork() {
 
   const bloom = new UnrealBloomPass( new THREE.Vector2(1,1), 0.2, 5, 0.8 );
   bloom.enabled = false;
-  composer.addPass(bloom);
+  // composer.addPass(bloom);
 
   
   
@@ -240,7 +241,7 @@ function godswork() {
   light.position.y = 4;
   light.position.z = -1;
   // light.castShadow = true
-  scene.add(light);
+  // scene.add(light);
 
   scene.add(mesh);
 
@@ -354,6 +355,12 @@ const scrollOptions = [
   {
     prevous: 10,
     current: 12,
+    next: 14,
+    texture: textures.mandarinBase
+  },
+  {
+    prevous: 12,
+    current: 14,
     // texture: 
   },
 ]
@@ -424,7 +431,7 @@ function changeCanPosition(index, direction, proxy){
       onStart: ()=>{
         setTimeout(() => {
           if(scrollOptions[currentIndex + direction].texture) canmat.map = scrollOptions[currentIndex + direction].texture
-        }, 1050);
+        }, 100);
       },
       onComplete:()=>{
         currentIndex = index;
