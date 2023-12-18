@@ -1,5 +1,6 @@
 /* Demo JS */
 import * as THREE from 'three';
+import * as dat from 'dat.gui';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader';
 import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader';
@@ -11,12 +12,18 @@ import {RenderPass} from 'three/examples/jsm/postprocessing/RenderPass'
 import {UnrealBloomPass} from 'three/examples/jsm/postprocessing/UnrealBloomPass'
 import {ShaderPass} from "three/examples/jsm/postprocessing/ShaderPass";
 import { BokehPass } from 'three/examples/jsm/postprocessing/BokehPass.js';
+import { MathUtils } from 'three';
 
 
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 const canvas = document.querySelector('.canvas');
+const gui = new dat.GUI();
+const guiOptions = {}
+
+let fov = 20;
+const planeAspectRatio = 16 / 9;
 
 let scene, camera, renderer, composer, mixer , action,canmat, animations;
 let mesh, envMap, can, rotation, dof;
@@ -148,6 +155,15 @@ hdriloader.load('images/hdri_05.hdr', function(hdri) {
             
   mesh = gltf.scene;
   camera = gltf.cameras[0];
+  fov = camera.fov;
+
+
+  gui.add(camera, 'fov', 0, 30 ).step(0.5).onChange(( value )=>{
+    // fov = value;
+    camera.fov = value;
+    camera.updateProjectionMatrix();
+  });
+
   animations = gltf.animations;
 
   mixer = new THREE.AnimationMixer(mesh); 
@@ -167,12 +183,12 @@ hdriloader.load('images/hdri_05.hdr', function(hdri) {
 function godswork() {
   scene = new THREE.Scene();
   camera.aspect = window.innerWidth / window.innerHeight;
-  // camera.updateProjectionMatrix();
+  camera.updateProjectionMatrix();
   
   renderer = new THREE.WebGLRenderer({antialias: true, alpha: true, canvas });
   renderer.setSize(1920, 1011 );
 
-  // window.addEventListener('resize', onWindowResize);
+  window.addEventListener('resize', onWindowResize);
   window.addEventListener('mousemove', onMouseMove);
       
   renderer.shadowMap.enabled = true;
@@ -367,8 +383,8 @@ function createAnimation(mixer, action, clip) {
       ease: "sine.out",
       onUpdate: ()=>{
         camera.aspect = window.innerWidth / window.innerHeight;
-        // camera.updateProjectionMatrix();
-        // renderer.setSize(window.innerWidth, window.innerHeight);
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
         
       },
       onComplete:()=>{
@@ -401,9 +417,9 @@ function changeCanPosition(index, direction, proxy){
       duration: 1.6,
       ease: "power2.out",
       onUpdate: ()=>{
-        // camera.aspect = window.innerWidth / window.innerHeight;
-        // camera.updateProjectionMatrix();
-        // renderer.setSize(window.innerWidth, window.innerHeight);
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
       },
       onStart: ()=>{
         setTimeout(() => {
@@ -419,9 +435,29 @@ function changeCanPosition(index, direction, proxy){
 }
 
 function onWindowResize() {
-  console.log(camera.position.z += 0.1)
+
     camera.aspect = window.innerWidth / window.innerHeight;
+
+    checkScreenSize();
+
+    if (camera.aspect > planeAspectRatio) {
+      // window too narrow
+      const cameraHeight = Math.tan(MathUtils.degToRad(fov / 2));
+      const ratio = camera.aspect / planeAspectRatio;
+      const newCameraHeight = cameraHeight / ratio;
+      camera.fov = MathUtils.radToDeg(Math.atan(newCameraHeight)) * 2;
+
+    } else {
+      // window too large
+      camera.fov = fov;
+    }
     camera.updateProjectionMatrix();
-    // renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setSize(window.innerWidth, window.innerHeight);
+}
+
+function checkScreenSize(){
+  if(camera.aspect < 1.5){
+    fov = 16
+  }
 }
 

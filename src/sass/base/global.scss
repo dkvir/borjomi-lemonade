@@ -14,9 +14,8 @@ html {
   font-family: var(--font-family-Monarch);
 }
 
+
 .canvas{
-  width: 100% !important;
-  height: 100% !important;
+  @include size(100% !important);
   -webkit-mask-image: -webkit-gradient(linear, left 90%, left bottom, from(rgba(0,0,0,1)), to(rgba(0,0,0,0)));
-  object-fit: contain;
 }
