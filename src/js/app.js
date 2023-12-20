@@ -111,17 +111,18 @@ function godswork() {
   renderer = new THREE.WebGLRenderer({antialias: true, alpha: false, canvas });
   // renderer.setSize(1920, 1080 );
   renderer.setSize(window.innerWidth, window.innerHeight)
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
   window.addEventListener('resize', onWindowResize);
   window.addEventListener('mousemove', onMouseMove);
       
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.VSMShadowMap;
+  // renderer.shadowMap.enabled = true;
+  // renderer.shadowMap.type = THREE.VSMShadowMap;
 
   // scene.fog = new THREE.Fog(0x3d0000, 2, 4.1);
 
   scene.environment = envMap;
-  // scene.background = new THREE.Color(0xffd000);
+  scene.background = new THREE.Color(0xffd000);
   // scene.background = envMap;
 
   
@@ -440,7 +441,11 @@ function loadGltf(path){
             })
             child.material = material
             
-          }else if (!child.name.includes("_metal") ){
+          }
+          else if(child.name.includes("_plane")){
+            console.log(child);
+          }
+          else if (!child.name.includes("_metal") ){
             fruits.push(child);
           }}
       })
