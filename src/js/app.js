@@ -1,6 +1,5 @@
 /* Demo JS */
 import * as THREE from 'three';
-import * as dat from 'dat.gui';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader';
 import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader';
@@ -19,11 +18,6 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 const canvas = document.querySelector('.canvas');
-const gui = new dat.GUI();
-const guiOptions = {}
-
-let fov = 20;
-const planeAspectRatio = 16 / 9;
 
 let scene, camera, renderer, composer, mixer , action,canmat, animations;
 let mesh, envMap, can, rotation, dof;
@@ -95,11 +89,10 @@ manager.onLoad = function (){
  
 };
 
-if(window.innerWidth >= 1200){
+if(window.innerWidth >= 1024){
   loadGltf('mesh/Cans.glb');
 } else {
   loadGltf('mesh/Cans_mobile.glb');
-  // console.log('mesh/Cans_mobile.glb');
 }
 
 
@@ -361,30 +354,44 @@ function changeCanPosition(index, direction, proxy){
   }
 }
 
+let fov = 14;     
+const planeAspectRatio = 16 / 9;
+let meshDesktop = window.innerWidth >= 1024 ? true : false;
+
 function onWindowResize() {
-
+  if(window.innerWidth >= 1024){
+    if(!meshDesktop){ 
+      meshDesktop = true; 
+      location.reload();
+    }
+  } else {
+    if(meshDesktop){ 
+      meshDesktop = false; 
+      location.reload();
+    }
+  }
+  
     camera.aspect = window.innerWidth / window.innerHeight;
+    detectFov();
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+}
 
-    checkScreenSize();
-
+function detectFov(){
+  if(window.innerWidth >= 1024){
+    camera.fov = fov
+  
     if (camera.aspect > planeAspectRatio) {
+      // window too large
+      camera.fov = fov;
+      
+    } else {
       // window too narrow
       const cameraHeight = Math.tan(MathUtils.degToRad(fov / 2));
       const ratio = camera.aspect / planeAspectRatio;
       const newCameraHeight = cameraHeight / ratio;
       camera.fov = MathUtils.radToDeg(Math.atan(newCameraHeight)) * 2;
-
-    } else {
-      // window too large
-      camera.fov = fov;
     }
-    camera.updateProjectionMatrix();
-    renderer.setSize(window.innerWidth, window.innerHeight);
-}
-
-function checkScreenSize(){
-  if(camera.aspect < 1.5){
-    fov = 16
   }
 }
 
@@ -443,23 +450,18 @@ function loadGltf(path){
             
           }
           else if(child.name.includes("_plane")){
-            console.log(child);
+            // console.log(child);
           }
           else if (!child.name.includes("_metal") ){
             fruits.push(child);
           }}
-      })
-              
+      })     
     mesh = gltf.scene;
     camera = gltf.cameras[0];
-    fov = camera.fov;
 
-
-    gui.add(camera, 'fov', 0, 30 ).step(0.5).onChange(( value )=>{
-      // fov = value;
-      camera.fov = value;
-      camera.updateProjectionMatrix();
-    });
+    setTimeout(() => {
+      detectFov();
+    }, 100);
 
     animations = gltf.animations;
 
