@@ -98,8 +98,8 @@ manager.onLoad = function (){
 if(window.innerWidth >= 1200){
   loadGltf('mesh/Cans.glb');
 } else {
-  // load mobile gltf loadGltf('url');
-  console.log('mobile glb');
+  loadGltf('mesh/Cans_mobile.glb');
+  // console.log('mesh/Cans_mobile.glb');
 }
 
 
