@@ -95,89 +95,12 @@ manager.onLoad = function (){
  
 };
 
-
-
-hdriloader.load('images/hdri_05.hdr', function(hdri) {
-  envMap = hdri;
-  envMap.mapping = THREE.EquirectangularReflectionMapping
-
-  sceneloader.load('mesh/Cans.glb', function(gltf){
-    gltf.scene.traverse((child) => {
-      if(child.isMesh){
-        if(child.name == "Can"){  
-      
-          canmat = new THREE.MeshPhysicalMaterial({
-            map: textures.mandarinBase,
-            envMap: envMap,
-            roughnessMap: textures.mandarinMetal,
-            metalness: .6,
-          })
-          child.material = canmat
-          can = child;
-          
-        }
-        else if(child.name == "Tarkhun"){  
-      
-          const material = new THREE.MeshPhysicalMaterial({
-            map: textures.tarkhunbase,
-            envMap: envMap,
-            roughnessMap: textures.tarkhunmetal,
-            metalness: .6,
-          })
-          child.material = material
-          
-        }
-        else if(child.name == "Citrus"){  
-      
-          const material = new THREE.MeshPhysicalMaterial({
-            map: textures.citrusbase,
-            envMap: envMap,
-            roughnessMap: textures.citrusmetal,
-            metalness: .6,
-          })
-          child.material = material
-          
-        }
-        else if(child.name == "Pear"){  
-      
-          const material = new THREE.MeshPhysicalMaterial({
-            map: textures.pearbase,
-            envMap: envMap,
-            roughnessMap: textures.pearmetal,
-            metalness: .6,
-          })
-          child.material = material
-          
-        }else if (!child.name.includes("_metal") ){
-          fruits.push(child);
-        }}
-    })
-            
-  mesh = gltf.scene;
-  camera = gltf.cameras[0];
-  fov = camera.fov;
-
-
-  gui.add(camera, 'fov', 0, 30 ).step(0.5).onChange(( value )=>{
-    // fov = value;
-    camera.fov = value;
-    camera.updateProjectionMatrix();
-  });
-
-  animations = gltf.animations;
-
-  mixer = new THREE.AnimationMixer(mesh); 
-
-
-  action = mixer.clipAction(animations[0]);
-  action.setLoop(THREE.LoopOnce);
-  action.clampWhenFinished = true;
-  action.timeScale = 1 
-  action.play();
-
-  
-  });
-});
+if(window.innerWidth >= 1200){
+  loadGltf('mesh/Cans.glb');
+} else {
+  // load mobile gltf loadGltf('url');
+  console.log('mobile glb');
+}
 
 
 function godswork() {
@@ -203,10 +126,6 @@ function godswork() {
 
   
    rotation = 0;
-   
-
-   
-  
 
   // //PP
   // const rendertarget = new THREE.WebGLRenderTarget(800,600,{samples: renderer.getPixelRatio() === 2 ? 4 : 0})
@@ -468,3 +387,88 @@ function checkScreenSize(){
   }
 }
 
+
+function loadGltf(path){
+  hdriloader.load('images/hdri_05.hdr', function(hdri) {
+    envMap = hdri;
+    envMap.mapping = THREE.EquirectangularReflectionMapping
+
+    sceneloader.load(path, function(gltf){
+      gltf.scene.traverse((child) => {
+        if(child.isMesh){
+          if(child.name == "Can"){  
+        
+            canmat = new THREE.MeshPhysicalMaterial({
+              map: textures.mandarinBase,
+              envMap: envMap,
+              roughnessMap: textures.mandarinMetal,
+              metalness: .6,
+            })
+            child.material = canmat
+            can = child;
+            
+          }
+          else if(child.name == "Tarkhun"){  
+        
+            const material = new THREE.MeshPhysicalMaterial({
+              map: textures.tarkhunbase,
+              envMap: envMap,
+              roughnessMap: textures.tarkhunmetal,
+              metalness: .6,
+            })
+            child.material = material
+            
+          }
+          else if(child.name == "Citrus"){  
+        
+            const material = new THREE.MeshPhysicalMaterial({
+              map: textures.citrusbase,
+              envMap: envMap,
+              roughnessMap: textures.citrusmetal,
+              metalness: .6,
+            })
+            child.material = material
+            
+          }
+          else if(child.name == "Pear"){  
+        
+            const material = new THREE.MeshPhysicalMaterial({
+              map: textures.pearbase,
+              envMap: envMap,
+              roughnessMap: textures.pearmetal,
+              metalness: .6,
+            })
+            child.material = material
+            
+          }else if (!child.name.includes("_metal") ){
+            fruits.push(child);
+          }}
+      })
+              
+    mesh = gltf.scene;
+    camera = gltf.cameras[0];
+    fov = camera.fov;
+
+
+    gui.add(camera, 'fov', 0, 30 ).step(0.5).onChange(( value )=>{
+      // fov = value;
+      camera.fov = value;
+      camera.updateProjectionMatrix();
+    });
+
+    animations = gltf.animations;
+
+    mixer = new THREE.AnimationMixer(mesh); 
+
+
+    action = mixer.clipAction(animations[0]);
+    action.setLoop(THREE.LoopOnce);
+    action.clampWhenFinished = true;
+    action.timeScale = 1 
+    action.play();
+
+    
+    });
+  });
+
+}
