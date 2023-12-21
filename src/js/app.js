@@ -12,6 +12,7 @@ import {UnrealBloomPass} from 'three/examples/jsm/postprocessing/UnrealBloomPass
 import {ShaderPass} from "three/examples/jsm/postprocessing/ShaderPass";
 import { BokehPass } from 'three/examples/jsm/postprocessing/BokehPass.js';
 import { MathUtils } from 'three';
+import { GUI } from 'dat.gui'
 
 
 import { gsap } from 'gsap';
@@ -19,7 +20,8 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 const canvas = document.querySelector('.canvas');
 
-let scene, camera, renderer, composer, mixer , action,canmat, animations;
+let languageGeo = true;
+let scene, camera, renderer, composer, mixer , action, canmat, tarkhunMat, citrusMat, pearMat, animations;
 let mesh, envMap, can, rotation, dof;
 let manager = new THREE.LoadingManager;
 let sceneloader = new GLTFLoader(manager);
@@ -29,21 +31,22 @@ let textureLoader = new THREE.TextureLoader()
 
 gsap.registerPlugin(ScrollTrigger);
 
-
 // import vertexShader from "../shaders/vertexshader.glsl";
 // import fragmentShader from "../shaders/fragmentShader.glsl";
 // import { Vector3 } from 'three';
 // let mandarinBase = textureLoader.load("/images/mandarin_basecolor.jpg");
+let raycaster = new THREE.Raycaster();
+let mouse = new THREE.Vector2();
 
 let textures = {};
 let fruits = [];
 
-let raycaster = new THREE.Raycaster();
-let mouse = new THREE.Vector2();
-
 const loadTextures = [
   {
     name: 'mandarinBase', url: '/images/mandarin_basecolor.jpg'
+  },
+  {
+    name: 'mandarinBaseGeo', url: '/images/mandarin_basecolor_GEO.jpg'
   },
   {
     name: 'mandarinMetal', url: '/images/mandarin_metal.jpg', metal: true
@@ -52,16 +55,25 @@ const loadTextures = [
     name: 'tarkhunbase', url: '/images/tarkhun_basecolor.jpg',
   },
   {
+    name: 'tarkhunbaseGeo', url: '/images/tarkhun_basecolor_GEO.jpg'
+  },
+  {
     name: 'tarkhunmetal', url: '/images/tarkhun_metal.jpg', metal: true
   },
   {
-    name: 'pearbase', url: '/images/pear_basecolor.jpg'
+    name: 'pearbase', url: '/images/pear_basecolor.jpg',
+  },
+  {
+    name: 'pearbaseGeo', url: '/images/pear_basecolor_GEO.jpg'
   },
   {
     name: 'pearmetal', url: '/images/pear_metal.jpg', metal: true
   },
   {
-    name: 'citrusbase', url: '/images/citrus_basecolor.jpg'
+    name: 'citrusbase', url: '/images/citrus_basecolor.jpg',
+  },
+  {
+    name: 'citrusbaseGeo',  url: '/images/citrus_basecolor_GEO.jpg'
   },
   {
     name: 'citrusmetal', url: '/images/citrus_metal.jpg', metal: true
@@ -78,7 +90,86 @@ loadTextures.forEach((texture, i) =>{
   } else {
     textures[texture.name].flipY = false;
   }
+  
 })
+
+
+let animating = true;
+let currentIndex = 0;
+
+const scrollOptions = [
+  {
+    current: 2,
+    next: 4,
+  },
+  {
+    prevous:2,
+    current: 4,
+    next: 5,
+    texture:{
+      eng:textures.mandarinBase,
+      geo: textures.mandarinBaseGeo
+    } 
+  },
+  {
+    prevous:4,
+    current: 5,
+    next: 6,
+  },
+  {
+    prevous: 5,
+    current: 6,
+    next: 8,
+    texture:{
+      eng:textures.pearbase,
+      geo: textures.pearbaseGeo
+    } 
+  },
+  {
+    prevous: 6,
+    current: 8,
+    next: 10,
+    texture:{
+      eng: textures.citrusbase,
+      geo:textures.citrusbaseGeo
+    } 
+  },
+  {
+    prevous: 8,
+    current: 10,
+    next: 12,
+    texture:{
+      eng: textures.tarkhunbase,
+      geo:textures.tarkhunbaseGeo
+    } 
+  },
+  {
+    prevous: 10,
+    current: 12,
+    next: 14,
+    texture:{
+      eng: textures.mandarinBase,
+      geo:textures.mandarinBaseGeo
+    } 
+  },
+  {
+    prevous: 12,
+    current: 14,
+    // texture: 
+  },
+]
+
+let wrap = gsap.utils.wrap(0, scrollOptions.length);
+
+
+const guiOpt = {
+  changeLanguage:()=> {
+    languageGeo = !languageGeo;
+    languageChangeTextures();
+  }
+}
+const gui = new GUI()
+gui.add(guiOpt,'changeLanguage');
 
 
 
@@ -231,58 +322,6 @@ function dampenAngularVelocity(object, dampingFactor) {
   }
 }
 
-const scrollOptions = [
-  {
-    current: 2,
-    next: 4,
-  },
-  {
-    prevous:2,
-    current: 4,
-    next: 5,
-    texture: textures.mandarinBase
-  },
-  {
-    prevous:4,
-    current: 5,
-    next: 6,
-  },
-  {
-    prevous: 5,
-    current: 6,
-    next: 8,
-    texture: textures.pearbase,
-  },
-  {
-    prevous: 6,
-    current: 8,
-    next: 10,
-    texture: textures.citrusbase,
-  },
-  {
-    prevous: 8,
-    current: 10,
-    next: 12,
-    texture: textures.tarkhunbase
-  },
-  {
-    prevous: 10,
-    current: 12,
-    next: 14,
-    texture: textures.mandarinBase
-  },
-  {
-    prevous: 12,
-    current: 14,
-    // texture: 
-  },
-]
-
-
-let animating = true;
-let currentIndex = 0;
-let wrap = gsap.utils.wrap(0, scrollOptions.length);
-
 
 function createAnimation(mixer, action, clip) {
     let proxy = {
@@ -343,7 +382,7 @@ function changeCanPosition(index, direction, proxy){
       },
       onStart: ()=>{
         setTimeout(() => {
-          if(scrollOptions[currentIndex + direction].texture) canmat.map = scrollOptions[currentIndex + direction].texture
+          if(scrollOptions[currentIndex + direction].texture) canmat.map = languageGeo ? scrollOptions[currentIndex + direction].texture.geo : scrollOptions[currentIndex + direction].texture.eng
         }, 100);
       },
       onComplete:()=>{
@@ -407,7 +446,7 @@ function loadGltf(path){
           if(child.name == "Can"){  
         
             canmat = new THREE.MeshPhysicalMaterial({
-              map: textures.mandarinBase,
+              map: languageGeo ? textures.mandarinBaseGeo :  textures.mandarinBase,
               envMap: envMap,
               roughnessMap: textures.mandarinMetal,
               metalness: .6,
@@ -418,35 +457,35 @@ function loadGltf(path){
           }
           else if(child.name == "Tarkhun"){  
         
-            const material = new THREE.MeshPhysicalMaterial({
-              map: textures.tarkhunbase,
+            tarkhunMat = new THREE.MeshPhysicalMaterial({
+              map: languageGeo ? textures.tarkhunbaseGeo : textures.tarkhunbase,
               envMap: envMap,
               roughnessMap: textures.tarkhunmetal,
               metalness: .6,
             })
-            child.material = material
+            child.material = tarkhunMat
             
           }
           else if(child.name == "Citrus"){  
         
-            const material = new THREE.MeshPhysicalMaterial({
-              map: textures.citrusbase,
+            citrusMat = new THREE.MeshPhysicalMaterial({
+              map: languageGeo ? textures.citrusbaseGeo : textures.citrusbase,
               envMap: envMap,
               roughnessMap: textures.citrusmetal,
               metalness: .6,
             })
-            child.material = material
+            child.material = citrusMat
             
           }
           else if(child.name == "Pear"){  
         
-            const material = new THREE.MeshPhysicalMaterial({
-              map: textures.pearbase,
+            pearMat = new THREE.MeshPhysicalMaterial({
+              map: languageGeo ? textures.pearbaseGeo : textures.pearbase,
               envMap: envMap,
               roughnessMap: textures.pearmetal,
               metalness: .6,
             })
-            child.material = material
+            child.material = pearMat
             
           }
           else if(child.name.includes("_plane")){
@@ -478,4 +517,18 @@ function loadGltf(path){
     });
   });
 
+}
+
+function languageChangeTextures(){
+  if(animating) return false;
+  
+  if(!scrollOptions[currentIndex].texture){
+    canmat.map = languageGeo ?  textures.mandarinBaseGeo : textures.mandarinBase;
+  } else {
+    canmat.map = languageGeo ? scrollOptions[currentIndex].texture.geo : scrollOptions[currentIndex].texture.eng
+  }
+
+  tarkhunMat.map = languageGeo ? textures.tarkhunbaseGeo : textures.tarkhunbase,
+  citrusMat.map = languageGeo ? textures.citrusbaseGeo : textures.citrusbase
+  pearMat.map = languageGeo ? textures.pearbaseGeo : textures.pearbase
 }
