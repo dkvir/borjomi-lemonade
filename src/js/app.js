@@ -89,7 +89,7 @@ manager.onLoad = function (){
  
 };
 
-if(window.innerWidth >= 1024){
+if(window.innerWidth >= 768){
   loadGltf('mesh/Cans.glb');
 } else {
   loadGltf('mesh/Cans_mobile.glb');
@@ -356,10 +356,10 @@ function changeCanPosition(index, direction, proxy){
 
 let fov = 14;     
 const planeAspectRatio = 16 / 9;
-let meshDesktop = window.innerWidth >= 1024 ? true : false;
+let meshDesktop = window.innerWidth >= 768 ? true : false;
 
 function onWindowResize() {
-  if(window.innerWidth >= 1024){
+  if(window.innerWidth >= 768){
     if(!meshDesktop){ 
       meshDesktop = true; 
       location.reload();
@@ -378,7 +378,7 @@ function onWindowResize() {
 }
 
 function detectFov(){
-  if(window.innerWidth >= 1024){
+  if(window.innerWidth >= 768){
     camera.fov = fov
   
     if (camera.aspect > planeAspectRatio) {
