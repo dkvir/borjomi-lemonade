@@ -245,7 +245,7 @@ function godswork() {
   light.position.y = 4;
   light.position.z = -1;
   // light.castShadow = true
-  // scene.add(light);
+  scene.add(light);
 
   scene.add(mesh);
 
