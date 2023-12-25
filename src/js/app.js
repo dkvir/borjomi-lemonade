@@ -339,7 +339,7 @@ function createAnimation(mixer, action, clip) {
     gsap.to(proxy, {
       time: 2,
       duration: 2,
-      ease: "sine.out",
+      ease: "sine.in",
       onUpdate: ()=>{
         camera.aspect = window.innerWidth / window.innerHeight;
         camera.updateProjectionMatrix();
