@@ -49,54 +49,54 @@ let fruits = [];
 const loadTextures = [
   {
     name: 'mandarinBase',
-    url: '/images/mandarin_basecolor.jpg',
+    url: '/images/textures_512/mandarin_basecolor.jpg',
   },
   {
     name: 'mandarinBaseGeo',
-    url: '/images/mandarin_basecolor_GEO.jpg',
+    url: '/images/textures_512/mandarin_basecolor_GEO.jpg',
   },
   {
     name: 'mandarinMetal',
-    url: '/images/mandarin_metal.jpg',
+    url: '/images/textures_512/mandarin_metal.jpg',
     metal: true,
   },
   {
     name: 'tarkhunbase',
-    url: '/images/tarkhun_basecolor.jpg',
+    url: '/images/textures_512/tarkhun_basecolor.jpg',
   },
   {
     name: 'tarkhunbaseGeo',
-    url: '/images/tarkhun_basecolor_GEO.jpg',
+    url: '/images/textures_512/tarkhun_basecolor_GEO.jpg',
   },
   {
     name: 'tarkhunmetal',
-    url: '/images/tarkhun_metal.jpg',
+    url: '/images/textures_512/tarkhun_metal.jpg',
     metal: true,
   },
   {
     name: 'pearbase',
-    url: '/images/pear_basecolor.jpg',
+    url: '/images/textures_512/pear_basecolor.jpg',
   },
   {
     name: 'pearbaseGeo',
-    url: '/images/pear_basecolor_GEO.jpg',
+    url: '/images/textures_512/pear_basecolor_GEO.jpg',
   },
   {
     name: 'pearmetal',
-    url: '/images/pear_metal.jpg',
+    url: '/images/textures_512/pear_metal.jpg',
     metal: true,
   },
   {
     name: 'citrusbase',
-    url: '/images/citrus_basecolor.jpg',
+    url: '/images/textures_512/citrus_basecolor.jpg',
   },
   {
     name: 'citrusbaseGeo',
-    url: '/images/citrus_basecolor_GEO.jpg',
+    url: '/images/textures_512/citrus_basecolor_GEO.jpg',
   },
   {
     name: 'citrusmetal',
-    url: '/images/citrus_metal.jpg',
+    url: '/images/textures_512/citrus_metal.jpg',
     metal: true,
   },
 ];
