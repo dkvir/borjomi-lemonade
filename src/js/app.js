@@ -418,7 +418,7 @@ function detectFov() {
 }
 
 function loadGltf(path) {
-  hdriloader.load('images/hdri_05.hdr', function (hdri) {
+  hdriloader.load('images/hdri.hdr', function (hdri) {
     envMap = hdri;
     envMap.mapping = THREE.EquirectangularReflectionMapping;
 
